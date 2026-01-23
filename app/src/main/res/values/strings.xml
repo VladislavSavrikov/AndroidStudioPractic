@@ -1,3 +1,15 @@
+<!-- strings.xml - НОВЫЙ файл -->
 <resources>
-    <string name="app_name">CollegeSchedule</string>
+    <string name="app_name">College Schedule</string>
+    <string name="select_group">Выберите группу</string>
+    <string name="search_groups">Поиск по названию или специальности</string>
+    <string name="schedule">Расписание</string>
+    <string name="favorites">Избранное</string>
+    <string name="settings">Настройки</string>
+    <string name="no_favorites">Нет избранных групп</string>
+    <string name="add_favorites_hint">Добавьте группы в избранное на экране выбора</string>
+    <string name="no_classes">Занятий нет</string>
+    <string name="loading">Загрузка...</string>
+    <string name="error_loading_schedule">Ошибка загрузки расписания</string>
+    <string name="error_loading_groups">Ошибка загрузки списка групп</string>
 </resources>
