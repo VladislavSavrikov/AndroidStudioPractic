@@ -115,23 +115,25 @@ fun BasicLessonItem(lesson: LessonDto) {
     ) {
         Row {
             Text(
-                text = "${lesson.lessonNumber}. ${lesson.time}",
+                text = "${lesson.lessonNumber}. ${lesson.time ?: "Время не указано"}",
                 style = MaterialTheme.typography.titleMedium
             )
         }
 
         Text(
-            text = lesson.subject,
+            text = lesson.subject ?: "Предмет не указан",
             style = MaterialTheme.typography.bodyLarge
         )
 
         Text(
-            text = lesson.teacher,
+            text = lesson.teacher ?: "Преподаватель не указан",
             style = MaterialTheme.typography.bodyMedium
         )
 
+        val buildingText = lesson.building ?: "Корпус не указан"
+        val classroomText = if (lesson.classroom.isNullOrBlank()) "Аудитория не указана" else "ауд. ${lesson.classroom}"
         Text(
-            text = "${lesson.building}, ${lesson.classroom}",
+            text = "$buildingText, $classroomText",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

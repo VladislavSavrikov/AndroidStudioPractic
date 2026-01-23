@@ -10,6 +10,7 @@ import com.example.collegeschedule.utils.getWeekDateRange
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
 sealed class ScheduleState {
@@ -38,6 +39,7 @@ class ScheduleViewModel(
     val favoriteGroups: StateFlow<Set<String>> = _favoriteGroups.asStateFlow()
 
     private var allGroups: List<GroupDto> = emptyList()
+    private var isInGroupSelectionMode = true
 
     init {
         viewModelScope.launch {
@@ -49,14 +51,17 @@ class ScheduleViewModel(
         viewModelScope.launch {
             preferencesManager.selectedGroup.collect { selected ->
                 _selectedGroup.value = selected
-                selected?.let { loadSchedule(it) }
+                if (selected != null && !isInGroupSelectionMode) {
+                    loadSchedule(selected, shouldSaveSelection = false)
+                }
             }
         }
 
         loadAllGroups()
     }
 
-    fun loadSchedule(groupName: String) {
+    fun loadSchedule(groupName: String, shouldSaveSelection: Boolean = true) {
+        isInGroupSelectionMode = false
         viewModelScope.launch {
             _state.value = ScheduleState.Loading
             try {
@@ -64,7 +69,9 @@ class ScheduleViewModel(
                 val schedule = repository.loadSchedule(groupName, start, end)
                 _state.value = ScheduleState.Success(schedule)
 
-                preferencesManager.saveSelectedGroup(groupName)
+                if (shouldSaveSelection) {
+                    preferencesManager.saveSelectedGroup(groupName)
+                }
             } catch (e: Exception) {
                 _state.value = ScheduleState.Error(e.message ?: "Ошибка загрузки расписания")
             }
@@ -83,14 +90,11 @@ class ScheduleViewModel(
     }
 
     fun showGroupSelection() {
-        _state.value = ScheduleState.GroupSelection(
-            groups = allGroups,
-            filteredGroups = allGroups,
-            searchQuery = ""
-        )
+        isInGroupSelectionMode = true
+        updateGroupSelectionState()
     }
 
-    fun searchGroups(query: String) {
+    private fun updateGroupSelectionState(query: String = "") {
         val filtered = if (query.isBlank()) {
             allGroups
         } else {
@@ -105,6 +109,10 @@ class ScheduleViewModel(
             filteredGroups = filtered,
             searchQuery = query
         )
+    }
+
+    fun searchGroups(query: String) {
+        updateGroupSelectionState(query)
     }
 
     fun toggleFavoriteGroup(groupName: String) {
