@@ -1,14 +1,16 @@
-// PreferencesManager.kt - НОВЫЙ файл
 package com.example.collegeschedule.data.local
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-val Context.dataStore by preferencesDataStore(name = "settings")
+// Расширение для Context
+val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
 class PreferencesManager(private val context: Context) {
     companion object {
@@ -16,8 +18,6 @@ class PreferencesManager(private val context: Context) {
         val SELECTED_GROUP_KEY = stringSetPreferencesKey("selected_group")
     }
 
-    // commit: "feat: implement DataStore for favorite groups and selection"
-    // Реализовано локальное хранилище для избранных групп и выбранной группы
     suspend fun addFavoriteGroup(groupName: String) {
         context.dataStore.edit { preferences ->
             val current = preferences[FAVORITE_GROUPS_KEY] ?: emptySet()
