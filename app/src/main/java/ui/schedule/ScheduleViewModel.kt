@@ -10,7 +10,6 @@ import com.example.collegeschedule.utils.getWeekDateRange
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 sealed class ScheduleState {
@@ -92,14 +91,20 @@ class ScheduleViewModel(
     }
 
     fun searchGroups(query: String) {
-        viewModelScope.launch {
-            val filtered = repository.searchGroups(query, allGroups)
-            _state.value = ScheduleState.GroupSelection(
-                groups = allGroups,
-                filteredGroups = filtered,
-                searchQuery = query
-            )
+        val filtered = if (query.isBlank()) {
+            allGroups
+        } else {
+            allGroups.filter { group ->
+                group.groupName.contains(query, ignoreCase = true) ||
+                        group.specialty.contains(query, ignoreCase = true)
+            }
         }
+
+        _state.value = ScheduleState.GroupSelection(
+            groups = allGroups,
+            filteredGroups = filtered,
+            searchQuery = query
+        )
     }
 
     fun toggleFavoriteGroup(groupName: String) {
